@@ -1,123 +1,142 @@
-<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BURAQ Secure Crypt</title>
+    <title>BURAQ Secure Crypt v2</title>
     <style>
         :root {
-            --bg: #0f111a;
-            --container-bg: #1a1d29;
-            --text: #e0e6ed;
-            --border: #2d3142;
-            --accent: #007aff;
-            --error: #ff3b30;
-            --success: #34c759;
+            --bg: #0b0e14;
+            --container-bg: #161b22;
+            --text: #f0f6fc;
+            --border: #30363d;
+            --accent: #2f81f7;
+            --error: #f85149;
+            --success: #238636;
+            --secondary: #21262d;
         }
 
         body {
             background-color: var(--bg);
             color: var(--text);
-            font-family: sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
             display: flex; justify-content: center; align-items: center;
             min-height: 100vh; margin: 0; padding: 15px;
-            overflow: hidden; /* يمنع اهتزاز الصفحة */
-            touch-action: pan-x pan-y;
+            overflow: hidden; touch-action: pan-x pan-y;
         }
 
         .container {
             background-color: var(--container-bg);
             border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 25px;
-            width: 100%; max-width: 380px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 24px;
+            padding: 20px;
+            width: 100%; max-width: 400px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
         }
 
-        .header { text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .header { text-align: center; margin-bottom: 15px; }
+        .header h2 { font-size: 1.2rem; letter-spacing: 2px; color: var(--accent); }
         
-        input, textarea {
-            width: 100%; padding: 12px; margin: 8px 0;
-            border: 1px solid var(--border); border-radius: 10px;
+        /* إعادة ترتيب العناصر: النص أولاً ثم الرمز */
+        textarea {
+            width: 100%; padding: 15px; margin-bottom: 12px;
+            border: 1px solid var(--border); border-radius: 12px;
             background: #0d1117; color: var(--text);
             box-sizing: border-box; font-size: 16px; outline: none;
+            resize: none; transition: border-color 0.3s;
+        }
+        textarea:focus { border-color: var(--accent); }
+
+        input[type="password"] {
+            width: 100%; padding: 12px; margin-bottom: 20px;
+            border: 1px solid var(--border); border-radius: 12px;
+            background: #0d1117; color: var(--text);
+            box-sizing: border-box; font-size: 16px; text-align: center;
         }
 
-        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        /* توزيع الأزرار بشكل هرمي */
+        .main-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .utility-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         
         button {
-            padding: 14px; border: none; border-radius: 10px;
+            padding: 12px; border: none; border-radius: 10px;
             cursor: pointer; font-weight: bold; font-size: 14px;
+            transition: opacity 0.2s, transform 0.1s;
         }
+        button:active { transform: scale(0.98); }
 
         .btn-enc { background: var(--accent); color: white; }
-        .btn-dec { background: #2d3142; color: white; }
-        .btn-clear { background: transparent; border: 1px solid var(--border); color: #888; }
-        .btn-copy { background: var(--success); color: white; } /* زر النسخ الجديد */
+        .btn-dec { background: var(--secondary); color: white; border: 1px solid var(--border); }
+        .btn-clear { background: #442d2d; color: #ff7b72; }
+        .btn-copy { background: var(--success); color: white; }
 
         #result-box {
-            margin-top: 20px; padding: 15px; border-radius: 10px;
-            background: #0d1117; border: 1px dashed var(--border);
-            min-height: 60px; word-break: break-all; font-family: monospace;
-            font-size: 0.9rem;
+            margin-top: 15px; padding: 15px; border-radius: 12px;
+            background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+            min-height: 50px; word-break: break-all; font-family: 'Courier New', monospace;
+            font-size: 0.85rem; text-align: center;
         }
 
         #copy-toast {
             position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-            background: var(--success); color: white; padding: 10px 20px;
-            border-radius: 25px; display: none; z-index: 100;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            background: var(--accent); color: white; padding: 10px 25px;
+            border-radius: 50px; display: none; z-index: 100;
         }
 
         .footer {
-            margin-top: 20px; text-align: center; font-size: 0.7rem;
-            opacity: 0.5; padding-top: 15px; border-top: 1px solid var(--border);
+            margin-top: 15px; text-align: center; font-size: 0.65rem;
+            opacity: 0.4; letter-spacing: 1px;
         }
-        .buraq { color: var(--accent); font-weight: 900; }
-        
-        #hidden-copy { position: absolute; left: -9999px; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="header">
-        <h2 style="margin:0;">BURAQ CRYPT</h2>
+        <h2>BURAQ CRYPT</h2>
     </div>
 
-    <input type="password" id="pass" placeholder="رمز الوصول">
-    <textarea id="data" rows="5" placeholder="أدخل البيانات هنا..."></textarea>
+    <textarea id="data" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
 
-    <div class="actions">
+    <input type="password" id="pass" placeholder="أدخل مفتاح التشفير">
+
+    <div class="main-actions">
         <button class="btn-enc" onclick="handle(1)">تشفير 🔒</button>
         <button class="btn-dec" onclick="handle(0)">فك التشفير 🔓</button>
-        <button class="btn-clear" onclick="clearData()">مسح 🗑️</button>
-        <button class="btn-copy" onclick="copyRes()">نسخ النص 📋</button>
     </div>
 
-    <div id="result-box">النتيجة تظهر هنا...</div>
+    <div class="utility-actions">
+        <button class="btn-copy" onclick="copyRes()">نسخ 📋</button>
+        <button class="btn-clear" onclick="clearData()">مسح 🗑️</button>
+    </div>
+
+    <div id="result-box">النتيجة ستظهر هنا...</div>
 
     <div class="footer">
-        SECURED BY <span class="buraq">BURAQ</span> &copy; 2026
+        POWERED BY <b>BURAQ ENGINE</b> &copy; 2026
     </div>
 </div>
 
-<textarea id="hidden-copy"></textarea>
-<div id="copy-toast">تم نسخ النص بنجاح ✅</div>
+<textarea id="hidden-copy" style="position: absolute; left: -9999px;"></textarea>
+<div id="copy-toast">تم النسخ للمحافظة ✅</div>
 
 <script>
-    const KEY_TAG = "[BQ-SEC]";
+    const TAG = "[BQ-SEC]";
 
     function handle(mode) {
-        const pass = document.getElementById('pass').value.trim();
-        const data = document.getElementById('data').value.trim();
+        const pass = document.getElementById('pass').value;
+        const data = document.getElementById('data').value;
         const resBox = document.getElementById('result-box');
 
-        if (!pass || !data) return;
+        if (!pass || !data) {
+            resBox.innerText = "⚠️ أكمل البيانات أولاً";
+            resBox.style.color = "var(--error)";
+            return;
+        }
 
         try {
             if (mode === 1) {
-                let raw = KEY_TAG + data;
+                let raw = TAG + data;
                 let enc = "";
                 for (let i = 0; i < raw.length; i++) {
                     enc += String.fromCharCode(raw.charCodeAt(i) ^ pass.charCodeAt(i % pass.length));
@@ -130,16 +149,16 @@
                 for (let i = 0; i < decoded.length; i++) {
                     dec += String.fromCharCode(decoded.charCodeAt(i) ^ pass.charCodeAt(i % pass.length));
                 }
-                if (dec.startsWith(KEY_TAG)) {
-                    resBox.innerText = dec.replace(KEY_TAG, "");
+                if (dec.startsWith(TAG)) {
+                    resBox.innerText = dec.replace(TAG, "");
                     resBox.style.color = "var(--text)";
                 } else {
-                    resBox.innerText = "❌ الرمز غلط";
+                    resBox.innerText = "❌ مفتاح خاطئ!";
                     resBox.style.color = "var(--error)";
                 }
             }
         } catch (e) {
-            resBox.innerText = "⚠️ خطأ في البيانات";
+            resBox.innerText = "⚠️ خطأ في تنسيق البيانات";
             resBox.style.color = "var(--error)";
         }
     }
@@ -147,40 +166,24 @@
     function clearData() {
         document.getElementById('data').value = "";
         document.getElementById('pass').value = "";
-        document.getElementById('result-box').innerText = "تم المسح";
+        document.getElementById('result-box').innerText = "تم التنظيف";
         document.getElementById('result-box').style.color = "var(--text)";
     }
 
     function copyRes() {
         const text = document.getElementById('result-box').innerText;
-        // منع النسخ إذا لم تكن هناك نتيجة حقيقية
-        if (text.includes("النتيجة") || text.includes("خطأ") || text.includes("غلط") || text === "تم المسح") return;
+        if (text.length < 5 || text.includes("⚠️") || text.includes("تم")) return;
         
-        const hiddenInput = document.getElementById('hidden-copy');
-        hiddenInput.value = text;
-        hiddenInput.select();
-        hiddenInput.setSelectionRange(0, 99999); // لضمان الاختيار في الهواتف
+        const hidden = document.getElementById('hidden-copy');
+        hidden.value = text;
+        hidden.select();
+        document.execCommand('copy');
         
-        try {
-            document.execCommand('copy');
-            const toast = document.getElementById('copy-toast');
-            toast.style.display = "block";
-            setTimeout(() => { toast.style.display = "none"; }, 1500);
-        } catch (err) {
-            alert("فشل النسخ التلقائي، انسخ النص يدوياً.");
-        }
+        const toast = document.getElementById('copy-toast');
+        toast.style.display = "block";
+        setTimeout(() => { toast.style.display = "none"; }, 1500);
     }
-
-    // منع الزوم اليدوي تماماً لثبات الموقع
-    document.addEventListener('touchstart', function(event) {
-        if (event.touches.length > 1) {
-            event.preventDefault();
-        }
-    }, { passive: false });
 </script>
 
-</body>
-</html>
-tps://static.app/js/static.js" type="text/javascript"></script>
 </body>
 </html>
